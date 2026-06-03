@@ -16,10 +16,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- *
+ * 
  * @author andre
  */
-
 public class EmpleadoDAO implements IEmpleadoDAO {
 
     private static final Logger LOGGER = Logger.getLogger(EmpleadoDAO.class.getName());
@@ -30,13 +29,16 @@ public class EmpleadoDAO implements IEmpleadoDAO {
     }
 
     @Override
-    public boolean registrarEmpleado(EmpleadoDTO empleado) throws ExcepcionSistemaBaseDatos {
+    public boolean registrarEmpleado(EmpleadoDTO empleado, Connection conexionTransaccional) throws ExcepcionSistemaBaseDatos {
         String insertarEmpleadoSql = "INSERT INTO Empleado (idUsuario, nombreUsuario, contraseña, "
                 + "esAdministrador, email) VALUES (?, ?, ?, ?, ?)";
         boolean insercionExitosa = false;
 
-        try (Connection conexion = databaseConnection.getConnection();
-             PreparedStatement sentenciaEmpleado = conexion.prepareStatement(insertarEmpleadoSql)) {
+        if (conexionTransaccional == null) {
+            throw new ExcepcionSistemaBaseDatos("Error técnico: El contexto transaccional para la subtabla Empleado no es válido.");
+        }
+
+        try (PreparedStatement sentenciaEmpleado = conexionTransaccional.prepareStatement(insertarEmpleadoSql)) {
 
             sentenciaEmpleado.setInt(1, empleado.getIdUsuario());
             sentenciaEmpleado.setString(2, empleado.getNombreUsuario());
@@ -47,10 +49,8 @@ public class EmpleadoDAO implements IEmpleadoDAO {
             insercionExitosa = sentenciaEmpleado.executeUpdate() > 0;
 
         } catch (SQLException excepcionSql) {
-            LOGGER.log(Level.SEVERE, "Fallo técnico al insertar los datos específicos "
-                    + "del empleado en la tabla Empleado", excepcionSql);            
-            throw new ExcepcionSistemaBaseDatos("No se pudo completar el registro del empleado. "
-                    + "Verifique que el nombre de usuario no se encuentre duplicado.", excepcionSql);
+            LOGGER.log(Level.SEVERE, "Fallo técnico al insertar los datos específicos del empleado en la tabla Empleado", excepcionSql);            
+            throw new ExcepcionSistemaBaseDatos("No se pudo completar el registro del empleado. Verifique que el nombre de usuario no se encuentre duplicado.", excepcionSql);
         }
 
         return insercionExitosa;
@@ -77,8 +77,7 @@ public class EmpleadoDAO implements IEmpleadoDAO {
 
         } catch (SQLException excepcionSql) {
             LOGGER.log(Level.SEVERE, "Fallo técnico al verificar la unicidad del nombre de usuario", excepcionSql);
-            throw new ExcepcionSistemaBaseDatos("Ocurrió un problema al validar la disponibilidad "
-                    + "del nombre de usuario. Inténtelo más tarde.", excepcionSql);
+            throw new ExcepcionSistemaBaseDatos("Ocurrió un problema al validar la disponibilidad del nombre de usuario. Inténtelo más tarde.", excepcionSql);
         }
         return nombreUsuarioDuplicado;
     }

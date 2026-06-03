@@ -33,13 +33,17 @@ public class UsuarioDAO implements IUsuarioDAO {
     }
 
     @Override
-    public int registrarUsuario(UsuarioDTO usuario, String nombreUsuario, String contrasena) throws ExcepcionSistemaBaseDatos {
+    public int registrarUsuario(UsuarioDTO usuario, String nombreUsuario, String contrasena, Connection conexionTransaccional) throws ExcepcionSistemaBaseDatos {
         String insertarUsuarioSql = "INSERT INTO Usuario (nombre, apellidoPaterno, apellidoMaterno, "
                 + "email, telefono, estatus, ciudad, direccion, codigoPostal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         int idUsuarioGenerado = 0;
 
-        try (Connection conexion = databaseConnection.getConnection(); PreparedStatement sentenciaUsuario = conexion.prepareStatement(insertarUsuarioSql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+        if (conexionTransaccional == null) {
+            throw new ExcepcionSistemaBaseDatos("Error técnico: No existe un contexto transaccional activo para la tabla Usuario.");
+        }
+
+        try (PreparedStatement sentenciaUsuario = conexionTransaccional.prepareStatement(insertarUsuarioSql, PreparedStatement.RETURN_GENERATED_KEYS)) {
 
             sentenciaUsuario.setString(1, usuario.getNombre());
             sentenciaUsuario.setString(2, usuario.getApellidoPaterno());
@@ -171,25 +175,24 @@ public class UsuarioDAO implements IUsuarioDAO {
         return listaUsuariosEncontrados;
     }
 
-    @Override
-    public String obtenerRolEmpleado(String nombreUsuario, String contrasena) throws ExcepcionSistemaBaseDatos {
-        String autenticarSql = "SELECT fnc_obtener_rol_empleado(?, ?) AS rol_obtenido";
+    public String obtenerRolEmpleado(String email, String contrasenaCifrada) throws ExcepcionSistemaBaseDatos {
+        String consultaAutenticarSql = "SELECT fnc_obtener_rol_empleado(?, ?) AS rol_obtenido";
         String rolResultado = ConstantesSistema.ACCESO_DENEGADO;
 
-        try (Connection conexion = databaseConnection.getConnection();
-             PreparedStatement sentencia = conexion.prepareStatement(autenticarSql)) {
+        try (Connection conexion = databaseConnection.getConnection(); PreparedStatement sentenciaPreparada = conexion.prepareStatement(consultaAutenticarSql)) {
 
-            sentencia.setString(1, nombreUsuario);
-            sentencia.setString(2, contrasena);
+            sentenciaPreparada.setString(1, email); 
+            sentenciaPreparada.setString(2, contrasenaCifrada); 
 
-            try (ResultSet resultadoConsulta = sentencia.executeQuery()) {
+            try (ResultSet resultadoConsulta = sentenciaPreparada.executeQuery()) {
                 if (resultadoConsulta.next()) {
                     rolResultado = resultadoConsulta.getString("rol_obtenido");
                 }
             }
+
         } catch (SQLException excepcionSql) {
-            LOGGER.log(Level.SEVERE, "Fallo técnico al invocar la función fnc_obtener_rol_empleado", excepcionSql);
-            throw new ExcepcionSistemaBaseDatos("Error de comunicación con el servicio de autenticación.", excepcionSql);
+            LOGGER.log(Level.SEVERE, "Fallo técnico en la capa DAO al invocar fnc_obtener_rol_empleado usando el email", excepcionSql);
+            throw new ExcepcionSistemaBaseDatos("Error de comunicación con el servicio de autenticación corporativo.", excepcionSql);
         }
 
         return rolResultado;

@@ -10,7 +10,7 @@
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: #FDF6F0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.LoginViewController">
+<AnchorPane prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: #FDF6F0;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.LoginViewController">
    <children>
       <VBox alignment="TOP_CENTER" layoutX="215.0" layoutY="65.0" prefWidth="370.0" spacing="20.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 15, 0, 0, 5);">
          <padding>
@@ -41,12 +41,12 @@
             
             <VBox spacing="6.0">
                <children>
-                  <Label text="Correo Electrónico" textFill="#2C3E50">
+                  <Label text="Usuario" textFill="#2C3E50">
                      <font>
                         <Font name="System Bold" size="13.0" />
                      </font>
                   </Label>
-                  <TextField fx:id="usuarioTextField" promptText="Ingresa tu correo electrónico" style="-fx-background-color: #FFFFFF; -fx-border-color: #BDC3C7; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10;">
+                  <TextField fx:id="usuarioTextField" promptText="Ingresa tu usuario" style="-fx-background-color: #FFFFFF; -fx-border-color: #BDC3C7; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10;">
                      <font>
                         <Font size="13.0" />
                      </font>
@@ -80,15 +80,6 @@
                   <Insets top="10.0" />
                </VBox.margin>
             </Button>
-            
-            <Label text="Admin demo: admin.usuarios@italiapizza.com | Contraseña: Qbs1109aaa!" textFill="#95A5A6">
-               <font>
-                  <Font size="11.0" />
-               </font>
-               <VBox.margin>
-                  <Insets top="10.0" />
-               </VBox.margin>
-            </Label>
             
          </children>
       </VBox>

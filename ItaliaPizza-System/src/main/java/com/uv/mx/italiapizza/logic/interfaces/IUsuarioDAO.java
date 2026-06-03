@@ -6,6 +6,7 @@ package com.uv.mx.italiapizza.logic.interfaces;
 
 import com.uv.mx.italiapizza.logic.datatransferobject.UsuarioDTO;
 import com.uv.mx.italiapizza.logic.excepcionespersonalizadas.ExcepcionSistemaBaseDatos;
+import java.sql.Connection;
 import java.util.List;
 
 /**
@@ -13,7 +14,7 @@ import java.util.List;
  * @author andre
  */
 public interface IUsuarioDAO {
-    int registrarUsuario(UsuarioDTO usuario, String nombreUsuario, String contrasena) throws ExcepcionSistemaBaseDatos;
+    int registrarUsuario(UsuarioDTO usuario, String nombreUsuario, String contrasena, Connection conexionTransaccional) throws ExcepcionSistemaBaseDatos;
 
     boolean editarUsuario(UsuarioDTO usuario) throws ExcepcionSistemaBaseDatos;
 
