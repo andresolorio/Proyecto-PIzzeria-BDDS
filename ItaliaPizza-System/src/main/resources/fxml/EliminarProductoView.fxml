@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.BuscarProductoControlador"
+            style="-fx-background-color: #fff7f0;">
+
+    <center>
+        <VBox spacing="25">
+            <padding>
+                <Insets top="35" right="50" bottom="35" left="50"/>
+            </padding>
+
+            <Label text="Buscar Producto"
+                   style="-fx-font-size: 30px; -fx-font-weight: bold;"/>
+
+            <VBox spacing="15"
+                  style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 25;">
+
+                <HBox spacing="10">
+                    <TextField fx:id="busquedaTextField"
+                               promptText="Buscar por nombre o código"
+                               HBox.hgrow="ALWAYS"/>
+
+                    <Button text="Buscar por nombre"
+                            onAction="#buscarPorNombre"
+                            style="-fx-background-color: #2f4359; -fx-text-fill: white;"/>
+
+                    <Button text="Buscar por código"
+                            onAction="#buscarPorCodigo"
+                            style="-fx-background-color: #ef7d1a; -fx-text-fill: white;"/>
+                </HBox>
+
+                <TableView fx:id="productoTableView" prefHeight="400">
+                    <columns>
+                        <TableColumn fx:id="idProductoColumn"
+                                     text="ID"
+                                     prefWidth="70"/>
+
+                        <TableColumn fx:id="codigoProductoColumn"
+                                     text="Código"
+                                     prefWidth="130"/>
+
+                        <TableColumn fx:id="nombreProductoColumn"
+                                     text="Nombre"
+                                     prefWidth="220"/>
+
+                        <TableColumn fx:id="precioProductoColumn"
+                                     text="Precio"
+                                     prefWidth="120"/>
+
+                        <TableColumn fx:id="restriccionProductoColumn"
+                                     text="Restricciones"
+                                     prefWidth="220"/>
+
+                        <TableColumn fx:id="estatusProductoColumn"
+                                     text="Estatus"
+                                     prefWidth="120"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>
