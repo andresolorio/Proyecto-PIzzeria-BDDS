@@ -97,7 +97,7 @@ public class PedidoDAO implements IPedidoDAO {
             sentencia.setString(3, nuevoEstatus);
 
             sentencia.execute();
-            modificacionExitosa = true; // Si no lanzó excepción capturada por el SIGNAL de la BD, fue exitoso
+            modificacionExitosa = true;
             
         } catch (SQLException excepcion) {
             LOGGER.severe("Error al modificar el estatus del pedido " + idPedido + ": " + excepcion.getMessage());

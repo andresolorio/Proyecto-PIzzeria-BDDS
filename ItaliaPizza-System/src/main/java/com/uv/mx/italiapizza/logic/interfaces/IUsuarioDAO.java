@@ -1,28 +1,25 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
  */
 package com.uv.mx.italiapizza.logic.interfaces;
 
-
-import com.uv.mx.italiapizza.logic.datatransferobject.EmpleadoDTO;
 import com.uv.mx.italiapizza.logic.datatransferobject.UsuarioDTO;
-import java.sql.SQLException;
+import com.uv.mx.italiapizza.logic.excepcionespersonalizadas.ExcepcionSistemaBaseDatos;
 import java.util.List;
 
 /**
  * 
  * @author andre
  */
-
 public interface IUsuarioDAO {
-    boolean registrarUsuario(UsuarioDTO usuario) throws SQLException;
-    
-    boolean modificarUsuario(UsuarioDTO usuario) throws SQLException;
-    
-    boolean eliminarUsuarioLogico(int idUsuario) throws SQLException;
-  
-    List<UsuarioDTO> buscarUsuarios(String criterio) throws SQLException;
-    
-    EmpleadoDTO autenticarEmpleado(String nombreUsuario, String contrasena) throws SQLException;
+    int registrarUsuario(UsuarioDTO usuario, String nombreUsuario, String contrasena) throws ExcepcionSistemaBaseDatos;
+
+    boolean editarUsuario(UsuarioDTO usuario) throws ExcepcionSistemaBaseDatos;
+
+    boolean eliminarUsuario(int idUsuario) throws ExcepcionSistemaBaseDatos;
+
+    List<UsuarioDTO> buscarUsuarios(String criterio) throws ExcepcionSistemaBaseDatos;
+
+    String obtenerRolEmpleado(String nombreUsuario, String contrasena) throws ExcepcionSistemaBaseDatos;
 }

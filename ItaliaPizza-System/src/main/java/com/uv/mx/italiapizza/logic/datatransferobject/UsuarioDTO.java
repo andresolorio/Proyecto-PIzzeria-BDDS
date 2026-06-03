@@ -136,7 +136,5 @@ public class UsuarioDTO {
                 ", direccion=" + direccion + ", codigoPostal=" + codigoPostal +
                 ", ciudad=" + ciudad + ", tipoUsuario=" + tipoUsuario + ", estatus=" +
                 estatus + '}';
-    }
-    
-    
+    }   
 }
