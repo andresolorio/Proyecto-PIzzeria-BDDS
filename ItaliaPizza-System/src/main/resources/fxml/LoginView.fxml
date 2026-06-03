@@ -10,7 +10,7 @@
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: #FDF6F0;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.LoginViewController">
+<AnchorPane prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: #FDF6F0;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.LoginViewController">
    <children>
       <VBox alignment="TOP_CENTER" layoutX="215.0" layoutY="65.0" prefWidth="370.0" spacing="20.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 15, 0, 0, 5);">
          <padding>
