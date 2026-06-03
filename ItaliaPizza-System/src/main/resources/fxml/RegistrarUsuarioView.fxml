@@ -20,7 +20,7 @@
          </padding>
          <children>
             
-            <Label text="Nuevo Usuario" textFill="#0F172A">
+            <Label fx:id="tituloVentanaLabel" text="Nuevo Usuario" textFill="#0F172A">
                <font>
                   <Font name="System Bold" size="24.0" />
                </font>

@@ -5,9 +5,12 @@
 package com.uv.mx.italiapizza.graphicaluserinterface.controllers;
 
 import com.uv.mx.italiapizza.logic.controllers.UserController;
+import com.uv.mx.italiapizza.logic.dataaccessobject.UsuarioDAO;
 import com.uv.mx.italiapizza.logic.datatransferobject.EmpleadoDTO;
+import com.uv.mx.italiapizza.logic.datatransferobject.UsuarioDTO;
 import com.uv.mx.italiapizza.logic.utils.EncriptarContraseña;
 import com.uv.mx.italiapizza.logic.excepcionespersonalizadas.ExcepcionSistemaBaseDatos;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -19,12 +22,14 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
@@ -38,6 +43,8 @@ public class RegistrarUsuarioViewController {
 
     private static final Logger LOGGER = Logger.getLogger(RegistrarUsuarioViewController.class.getName());
 
+    @FXML
+    private Label tituloVentanaLabel;
     @FXML
     private TextField nombreTextField;
     @FXML
@@ -69,6 +76,8 @@ public class RegistrarUsuarioViewController {
     @FXML
     private Button cancelarButton;
 
+    private UsuarioDTO usuarioAEditar = null;
+    private boolean esModoEdicion = false;
 
     @FXML
     private void initialize() {
@@ -81,29 +90,31 @@ public class RegistrarUsuarioViewController {
             camposEmpleadoVBox.setManaged(esEmpleado);
             
             Stage ventanaActual = (Stage) tipoUsuarioComboBox.getScene().getWindow();
-            ventanaActual.sizeToScene();
+            if (ventanaActual != null) {
+                ventanaActual.sizeToScene();
+            }
         });
 
         cancelarButton.setOnAction(event -> cerrarVentana());
-        registrarButton.setOnAction(event -> procesarRegistro());
+        registrarButton.setOnAction(event -> procesarAccionPrincipal());
     }
 
-    private void procesarRegistro() {
+    private void procesarAccionPrincipal() {
         if (!validarCamposObligatorios()) {
             mostrarAlerta("Campos Requeridos", "Por favor, complete todos los campos marcados como obligatorios (*).", Alert.AlertType.WARNING);
             return;
         }
 
+        if (esModoEdicion) {
+            ejecutarModificacion();
+        } else {
+            ejecutarRegistroNuevo();
+        }
+    }
+
+    private void ejecutarRegistroNuevo() {
         EmpleadoDTO nuevoUsuario = new EmpleadoDTO();
-        nuevoUsuario.setNombre(nombreTextField.getText().trim());
-        nuevoUsuario.setApellidoPaterno(apellidoPaternoTextField.getText().trim());
-        nuevoUsuario.setApellidoMaterno(apellidoMaternoTextField.getText().trim());
-        nuevoUsuario.setTelefono(telefonoTextField.getText().trim());
-        nuevoUsuario.setEmailEmpleado(emailTextField.getText().trim());
-        nuevoUsuario.setEmail(emailTextField.getText().trim());
-        nuevoUsuario.setDireccion(direccionTextField.getText().trim());
-        nuevoUsuario.setCodigoPostal(codigoPostalTextField.getText().trim());
-        nuevoUsuario.setCiudad(ciudadComboBox.getValue());
+        mapearCamposGraficosADto(nuevoUsuario);
         nuevoUsuario.setEstatus(true);
 
         String seleccionTipo = tipoUsuarioComboBox.getValue();
@@ -136,55 +147,139 @@ public class RegistrarUsuarioViewController {
         }
     }
 
+
+    private void ejecutarModificacion() {
+        try {
+            boolean actualizacionExitosa = false;
+            
+            if ("Cliente".equals(usuarioAEditar.getTipoUsuario())) {
+                UsuarioDAO usuarioDAO = new UsuarioDAO();
+                usuarioAEditar.setNombre(nombreTextField.getText().trim());
+                usuarioAEditar.setApellidoPaterno(apellidoPaternoTextField.getText().trim());
+                usuarioAEditar.setApellidoMaterno(apellidoMaternoTextField.getText().trim());
+                usuarioAEditar.setTelefono(telefonoTextField.getText().trim());
+                usuarioAEditar.setDireccion(direccionTextField.getText().trim());
+                usuarioAEditar.setCodigoPostal(codigoPostalTextField.getText().trim());
+                usuarioAEditar.setCiudad(ciudadComboBox.getValue());
+                
+                actualizacionExitosa = usuarioDAO.editarUsuario(usuarioAEditar);
+            } else {
+                EmpleadoDTO empleadoModificado = (EmpleadoDTO) usuarioAEditar;
+                empleadoModificado.setNombre(nombreTextField.getText().trim());
+                empleadoModificado.setApellidoPaterno(apellidoPaternoTextField.getText().trim());
+                empleadoModificado.setApellidoMaterno(apellidoMaternoTextField.getText().trim());
+                empleadoModificado.setTelefono(telefonoTextField.getText().trim());
+                empleadoModificado.setDireccion(direccionTextField.getText().trim());
+                empleadoModificado.setCodigoPostal(codigoPostalTextField.getText().trim());
+                empleadoModificado.setCiudad(ciudadComboBox.getValue());
+                empleadoModificado.setNombreUsuario(nombreUsuarioTextField.getText().trim());
+                empleadoModificado.setEsAdministrador(esAdministradorCheckBox.isSelected());
+                
+                com.uv.mx.italiapizza.logic.dataaccessobject.EmpleadoDAO empleadoDAO = new com.uv.mx.italiapizza.logic.dataaccessobject.EmpleadoDAO();
+                actualizacionExitosa = empleadoDAO.editarEmpleado(empleadoModificado);
+            }
+
+            if (actualizacionExitosa) {
+                mostrarAlerta("Cambios Guardados", "La información del usuario ha sido actualizada correctamente en el sistema.", Alert.AlertType.INFORMATION);
+                cerrarVentana();
+            }
+            
+        } catch (ExcepcionSistemaBaseDatos excepcionBD) {
+            LOGGER.log(Level.SEVERE, "Fallo técnico al intentar guardar las modificaciones del usuario ID: " + usuarioAEditar.getIdUsuario(), excepcionBD);
+            mostrarAlerta("Error de Actualización", excepcionBD.getMessage(), Alert.AlertType.ERROR);
+        }
+    }
+
+  
+    public void configurarModoEdicion(UsuarioDTO usuarioSeleccionado) {
+        if (usuarioSeleccionado == null) {
+            return;
+        }
+        
+        this.usuarioAEditar = usuarioSeleccionado;
+        this.esModoEdicion = true;
+
+        tituloVentanaLabel.setText("Editar Usuario");
+        registrarButton.setText("Guardar Cambios");      
+        tipoUsuarioComboBox.setDisable(true);
+        emailTextField.setDisable(true);
+        nombreTextField.setText(usuarioSeleccionado.getNombre());
+        apellidoPaternoTextField.setText(usuarioSeleccionado.getApellidoPaterno());
+        apellidoMaternoTextField.setText(usuarioSeleccionado.getApellidoMaterno());
+        telefonoTextField.setText(usuarioSeleccionado.getTelefono());
+        emailTextField.setText(usuarioSeleccionado.getEmail());
+        direccionTextField.setText(usuarioSeleccionado.getDireccion());
+        codigoPostalTextField.setText(usuarioSeleccionado.getCodigoPostal());
+        ciudadComboBox.setValue(usuarioSeleccionado.getCiudad());
+        tipoUsuarioComboBox.setValue(usuarioSeleccionado.getTipoUsuario());
+
+        if ("Empleado".equals(usuarioSeleccionado.getTipoUsuario()) || "Administrador".equals(usuarioSeleccionado.getTipoUsuario())) {
+            try {
+                com.uv.mx.italiapizza.logic.dataaccessobject.EmpleadoDAO empleadoDAO = new com.uv.mx.italiapizza.logic.dataaccessobject.EmpleadoDAO();
+                EmpleadoDTO datosCorporativos = empleadoDAO.buscarPorId(usuarioSeleccionado.getIdUsuario());
+                
+                if (datosCorporativos != null) {
+                    this.usuarioAEditar = datosCorporativos;
+                    nombreUsuarioTextField.setText(datosCorporativos.getNombreUsuario());
+                    esAdministradorCheckBox.setSelected(datosCorporativos.isEsAdministrador());                 
+                    contrasenaPasswordField.setDisable(true);
+                    contrasenaPasswordField.setPromptText("Modificación deshabilitada");
+                }
+            } catch (ExcepcionSistemaBaseDatos ex) {
+                LOGGER.log(Level.SEVERE, "No se pudieron precargar las credenciales del empleado corporativo", ex);
+            }
+        }
+    }
+
+    private void mapearCamposGraficosADto(EmpleadoDTO dto) {
+        dto.setNombre(nombreTextField.getText().trim());
+        dto.setApellidoPaterno(apellidoPaternoTextField.getText().trim());
+        dto.setApellidoMaterno(apellidoMaternoTextField.getText().trim());
+        dto.setTelefono(telefonoTextField.getText().trim());
+        dto.setEmailEmpleado(emailTextField.getText().trim());
+        dto.setEmail(emailTextField.getText().trim());
+        dto.setDireccion(direccionTextField.getText().trim());
+        dto.setCodigoPostal(codigoPostalTextField.getText().trim());
+        dto.setCiudad(ciudadComboBox.getValue());
+    }
+
     private void cargarCiudadesDesdeJson() {
         List<String> ciudadesMexico = new ArrayList<>();
-
         try (InputStream streamArchivo = getClass().getResourceAsStream("/json/countries+cities.json")) {
             if (streamArchivo == null) {
-                LOGGER.log(Level.SEVERE, "Error de infraestructura: El archivo /json/countries+cities.json no se encontró en los recursos.");
                 ciudadComboBox.setItems(FXCollections.observableArrayList("Xalapa", "Playa del Carmen", "Coatepec", "Veracruz", "Banderilla"));
                 return;
             }
-
-            try (InputStreamReader lectorStream = new InputStreamReader(streamArchivo, StandardCharsets.UTF_8); BufferedReader lectorLineas = new BufferedReader(lectorStream)) {
-
+            try (InputStreamReader lectorStream = new InputStreamReader(streamArchivo, StandardCharsets.UTF_8); 
+                 BufferedReader lectorLineas = new BufferedReader(lectorStream)) {
                 StringBuilder constructorJson = new StringBuilder();
                 String lineaFila;
                 while ((lineaFila = lectorLineas.readLine()) != null) {
                     constructorJson.append(lineaFila);
                 }
-
                 String contenidoJson = constructorJson.toString();
-
                 Pattern patronMexico = Pattern.compile("\"name\"\\s*:\\s*\"Mexico\"\\s*,\\s*\"cities\"\\s*:\\s*\\[([^\\]]*)\\]");
                 Matcher buscadorMexico = patronMexico.matcher(contenidoJson);
-
                 if (buscadorMexico.find()) {
                     String bloqueCiudades = buscadorMexico.group(1);
-
                     Pattern patronNombreCiudad = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"");
-                    Matcher buscadorCiudades = patronNombreCiudad.matcher(bloqueCiudades);
-
-                    while (buscadorCiudades.find()) {
-                        String ciudadEncontrada = buscadorCiudades.group(1).trim();
-                        if (!ciudadEncontrada.isEmpty() && !ciudadesMexico.contains(ciudadEncontrada)) {
-                            ciudadesMexico.add(ciudadEncontrada);
+                    Matcher buscadorCadenas = patronNombreCiudad.matcher(bloqueCiudades);
+                    while (buscadorCadenas.find()) {
+                        String ciudad = buscadorCadenas.group(1).trim();
+                        if (!ciudad.isEmpty() && !ciudadesMexico.contains(ciudad)) {
+                            ciudadesMexico.add(ciudad);
                         }
                     }
                 }
             }
-
             if (!ciudadesMexico.isEmpty()) {
                 Collections.sort(ciudadesMexico);
                 ciudadComboBox.setItems(FXCollections.observableArrayList(ciudadesMexico));
-                LOGGER.log(Level.INFO, "Catálogo geográfico cargado con éxito. Total de ciudades de México: {0}", ciudadesMexico.size());
             } else {
-                LOGGER.log(Level.WARNING, "No se encontraron ciudades en el bloque de México del JSON. Usando lista de respaldo.");
                 ciudadComboBox.setItems(FXCollections.observableArrayList("Xalapa", "Playa del Carmen", "Coatepec", "Veracruz", "Banderilla"));
             }
-
-        } catch (Exception excepcionLectura) {
-            LOGGER.log(Level.SEVERE, "Fallo crítico al procesar el flujo del archivo de recursos JSON", excepcionLectura);
+        } catch (Exception ex) {
+            LOGGER.log(Level.SEVERE, "Fallo técnico al parsear el archivo geográfico JSON", ex);
             ciudadComboBox.setItems(FXCollections.observableArrayList("Xalapa", "Playa del Carmen", "Coatepec", "Veracruz", "Banderilla"));
         }
     }
@@ -199,7 +294,7 @@ public class RegistrarUsuarioViewController {
                                  ciudadComboBox.getValue() == null ||
                                  tipoUsuarioComboBox.getValue() == null);
 
-        if (camposValidos && "Empleado".equals(tipoUsuarioComboBox.getValue())) {
+        if (camposValidos && "Empleado".equals(tipoUsuarioComboBox.getValue()) && !esModoEdicion) {
             camposValidos = !(nombreUsuarioTextField.getText().trim().isEmpty() ||
                              contrasenaPasswordField.getText().trim().isEmpty());
         }

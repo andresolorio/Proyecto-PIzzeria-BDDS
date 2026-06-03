@@ -60,7 +60,7 @@ public class LoginViewController {
                 mostrarAlertaError("Acceso Rechazado", "Las credenciales ingresadas son incorrectas o la cuenta se encuentra inactiva.");
             } else {
                 mostrarAlertaInformacion("Sesión Autorizada", "Bienvenido al sistema. Rol: " + rolObtenido);            
-                redirigirAMenuUsuarios();
+                redirigirPorRol(rolObtenido);
             }
 
         } catch (ExcepcionSistemaBaseDatos excepcionBD) {
@@ -68,24 +68,38 @@ public class LoginViewController {
         }
     }
 
-    private void redirigirAMenuUsuarios() {
+    private void redirigirPorRol(String rolObtenido) {
+        String rutaFxml = "";
+        String tituloVentana = "";
+
+        if (rolObtenido.equals(ConstantesSistema.ROL_CAJERO)) {
+            rutaFxml = "/fxml/MenuCajeroView.fxml";
+            tituloVentana = "Italia Pizza - Panel de Ventas (Caja)";
+        } else {
+            rutaFxml = "/fxml/UsuariosView.fxml";
+            tituloVentana = "Italia Pizza - Gestión de Usuarios";
+        }
+
         try {
-            FXMLLoader cargadorVista = new FXMLLoader(getClass().getResource("/fxml/UsuariosView.fxml"));
-            Parent raizUsuarios = cargadorVista.load();          
-            Stage escenarioActual = (Stage) iniciarSesionButton.getScene().getWindow();         
-            Scene escenaUsuarios = new Scene(raizUsuarios, 1100, 700);
+            FXMLLoader cargadorVista = new FXMLLoader(getClass().getResource(rutaFxml));
+            Parent raizCargada = cargadorVista.load();          
             
-            escenarioActual.setTitle("Italia Pizza - Gestión de Usuarios");
-            escenarioActual.setScene(escenaUsuarios);
+            Stage escenarioActual = (Stage) iniciarSesionButton.getScene().getWindow();         
+            Scene escenaNueva = new Scene(raizCargada, 1100, 700);
+            
+            escenarioActual.setTitle(tituloVentana);
+            escenarioActual.setScene(escenaNueva);
             escenarioActual.setResizable(true);
             escenarioActual.centerOnScreen();  
             escenarioActual.show();
             
+            LOGGER.log(Level.INFO, "Redirección exitosa hacia: {0}", rutaFxml);
+
         } catch (IOException excepcionCarga) {
-            LOGGER.log(Level.SEVERE, "Error crítico: No se pudo cargar o inflar el archivo FXML de UsuariosView", excepcionCarga);
+            LOGGER.log(Level.SEVERE, "Error crítico de E/S: No se pudo cargar o inflar el recurso FXML solicitado: " + rutaFxml, excepcionCarga);
             
             mostrarAlertaError("Error de Infraestructura", 
-                    "No se pudo desplegar el menú principal del sistema. Por favor, comuníquese con soporte técnico.");
+                    "No se pudo desplegar el menú correspondiente a su rol. Por favor, comuníquese con soporte técnico.");
         }
     }
 

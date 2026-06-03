@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="700.0" prefWidth="1100.0" style="-fx-background-color: #FDF6F0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.MenuCajeroViewController">
+   <children>
+      
+      <MenuBar layoutX="0.0" layoutY="0.0" prefHeight="35.0" prefWidth="1100.0" style="-fx-background-color: #FFFFFF; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.02), 10, 0, 0, 2); -fx-padding: 5;">
+        <menus>
+          <Menu text="Sesión">
+            <items>
+              <MenuItem fx:id="cerrarSesionMenuItem" text="Cerrar sesión" />
+            </items>
+          </Menu>
+          <Menu text="Pedidos">
+               <items>
+                  <MenuItem fx:id="historialPedidosMenuItem" text="Historial de Ventas" />
+               </items>
+          </Menu>
+          <Menu text="Ayuda">
+               <items>
+                  <MenuItem fx:id="acercaDeMenuItem" text="Acerca de" />
+               </items>
+          </Menu>
+        </menus>
+      </MenuBar>
+
+      <HBox alignment="CENTER_LEFT" layoutX="0.0" layoutY="35.0" prefHeight="30.0" prefWidth="1100.0" spacing="20.0" style="-fx-background-color: #334155; -fx-padding: 0 40 0 40;">
+         <children>
+            <Label fx:id="cajeroActivoLabel" text="👤 Cajero: Buscando..." textFill="#E2E8F0">
+               <font>
+                  <Font name="System Bold" size="12.0" />
+               </font>
+            </Label>
+            <Label fx:id="horaAccesoLabel" text="⏱ Acceso: --:--:--" textFill="#94A3B8">
+               <font>
+                  <Font size="12.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
+      
+      <HBox alignment="CENTER_LEFT" layoutX="40.0" layoutY="85.0" prefHeight="80.0" prefWidth="1020.0">
+         <children>
+            <VBox prefHeight="80.0" prefWidth="500.0" spacing="4.0">
+               <children>
+                  <Label text="Panel de Ventas (Caja)" textFill="#1A1A1A">
+                     <font>
+                        <Font name="System Bold" size="28.0" />
+                     </font>
+                  </Label>
+                  <Label text="Registro de órdenes y cobro inmediato de comandas" textFill="#7F8C8D">
+                     <font>
+                        <Font size="14.0" />
+                     </font>
+                  </Label>
+               </children>
+            </VBox>
+            <HBox alignment="CENTER_RIGHT" prefHeight="80.0" prefWidth="520.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Button fx:id="nuevoPedidoButton" mnemonicParsing="false" style="-fx-background-color: #E67E22; -fx-background-radius: 8; -fx-text-fill: #FFFFFF; -fx-padding: 12 24; -fx-cursor: hand;" text="🍕 Tomar Orden">
+                     <font>
+                        <Font name="System Bold" size="14.0" />
+                     </font>
+                  </Button>
+               </children>
+            </HBox>
+         </children>
+      </HBox>
+      
+      <AnchorPane layoutX="40.0" layoutY="185.0" prefHeight="475.0" prefWidth="1020.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.04), 15, 0, 0, 4);">
+         <children>
+            <Label layoutX="20.0" layoutY="15.0" text="Comandas Activas del Turno" textFill="#2C3E50">
+               <font>
+                  <Font name="System Bold" size="16.0" />
+               </font>
+            </Label>
+            
+            <TableView fx:id="pedidosActivosTableView" layoutX="15.0" layoutY="50.0" prefHeight="405.0" prefWidth="990.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #F1F5F9;">
+              <columns>
+                <TableColumn fx:id="idPedidoTableColumn" prefWidth="100.0" text="No. Orden" />
+                <TableColumn fx:id="clienteTableColumn" prefWidth="250.0" text="Cliente / Destinatario" />
+                  <TableColumn fx:id="totalTableColumn" prefWidth="140.0" text="Total a Pagar" />
+                  <TableColumn fx:id="tipoEntregaTableColumn" prefWidth="160.0" text="Tipo de Entrega" />
+                  <TableColumn fx:id="estatusTableColumn" prefWidth="160.0" text="Estado" />
+                  <TableColumn fx:id="accionesTableColumn" prefWidth="178.0" text="Acciones (Cobrar/Ver)" />
+              </columns>
+            </TableView>
+         </children>
+      </AnchorPane>
+      
+   </children>
+</AnchorPane>

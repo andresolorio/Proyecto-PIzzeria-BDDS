@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="700.0" prefWidth="550.0" style="-fx-background-color: #FFFFFF;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.AcercaDeViewController">
+   <children>
+      <VBox spacing="20.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <children>
+            
+            <HBox alignment="CENTER_LEFT" prefHeight="110.0" prefWidth="550.0" spacing="15.0" style="-fx-background-color: linear-gradient(to right, #E67E22, #D35400); -fx-padding: 20 30 20 30;">
+               <children>
+                  <Circle fill="WHITE" radius="32.0" stroke="TRANSPARENT" strokeType="INSIDE" />
+                  <VBox alignment="CENTER_LEFT" spacing="4.0">
+                     <children>
+                        <Label text="Sistema de Gestión de Pizzería" textFill="WHITE">
+                           <font>
+                              <Font name="System Bold" size="22.0" />
+                           </font>
+                        </Label>
+                        <Label text="Versión 1.0.0" textFill="#F5B041">
+                           <font>
+                              <Font size="14.0" />
+                           </font>
+                        </Label>
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+            
+            <VBox spacing="20.0" VBox.vgrow="ALWAYS">
+               <padding>
+                  <Insets left="30.0" right="30.0" />
+               </padding>
+               <children>
+                  
+                  <VBox spacing="10.0">
+                     <children>
+                        <Label text="👥  Equipo de Desarrollo" textFill="#1A1A1A">
+                           <font>
+                              <Font name="System Bold" size="16.0" />
+                           </font>
+                        </Label>
+                        <VBox spacing="8.0">
+                           <children>
+                              <Label maxWidth="1.7976931348623157E308" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;" text="André Solorio Rojas" textFill="#334155">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                              </Label>
+                              <Label maxWidth="1.7976931348623157E308" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;" text="Jhonatan Yeray Hernández Rivera" textFill="#334155">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                              </Label>
+                              <Label maxWidth="1.7976931348623157E308" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;" text="Adriana Michelle Hernández Ortega" textFill="#334155">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                        </VBox>
+                     </children>
+                  </VBox>
+                  
+                  <VBox spacing="10.0">
+                     <children>
+                        <Label text="🎓  Información Académica" textFill="#1A1A1A">
+                           <font>
+                              <Font name="System Bold" size="16.0" />
+                           </font>
+                        </Label>
+                        <VBox spacing="6.0" style="-fx-padding: 0 0 0 10;">
+                           <children>
+                              <HBox spacing="5.0">
+                                 <children>
+                                    <Label text="•  Carrera:" textFill="#E67E22" />
+                                    <Label text="Ingeniería de Software" textFill="#475569" />
+                                 </children>
+                              </HBox>
+                              <HBox spacing="5.0">
+                                 <children>
+                                    <Label text="•  Semestre:" textFill="#E67E22" />
+                                    <Label text="4to Semestre" textFill="#475569" />
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </VBox>
+                  
+                  <VBox spacing="10.0">
+                     <children>
+                        <Label text="🏢  Institución Educativa" textFill="#1A1A1A">
+                           <font>
+                              <Font name="System Bold" size="16.0" />
+                           </font>
+                        </Label>
+                        <VBox spacing="4.0" style="-fx-background-color: #FFF8F2; -fx-border-color: #FEEEDC; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 15;">
+                           <children>
+                              <Label text="Universidad Veracruzana" textFill="#1E293B">
+                                 <font>
+                                    <Font name="System Bold" size="15.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Facultad de Estadística e Informática" textFill="#64748B">
+                                 <font>
+                                    <Font size="13.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Proyecto Final - Bases de Datos para el Desarrollo de Software" textFill="#94A3B8">
+                                 <font>
+                                    <Font size="12.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                        </VBox>
+                     </children>
+                  </VBox>
+                  
+               </children>
+            </VBox>
+            
+            <VBox alignment="CENTER" prefHeight="65.0" prefWidth="550.0">
+               <padding>
+                  <Insets bottom="20.0" left="30.0" right="30.0" />
+               </padding>
+               <children>
+                  <Button fx:id="cerrarButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" style="-fx-background-color: #E67E22; -fx-background-radius: 6; -fx-text-fill: #FFFFFF; -fx-padding: 12; -fx-cursor: hand;" text="Cerrar">
+                     <font>
+                        <Font name="System Bold" size="14.0" />
+                     </font>
+                  </Button>
+               </children>
+            </VBox>
+            
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>

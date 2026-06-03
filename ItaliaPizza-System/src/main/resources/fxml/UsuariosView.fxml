@@ -22,7 +22,7 @@
           <Menu text="Administration">
             <items>
               <MenuItem fx:id="usuariosMenuItem" text="Usuarios" />
-                  <MenuItem fx:id="cerrarSesionMenuItem" text="Cerrar sesión" />
+              <MenuItem fx:id="cerrarSesionMenuItem" text="Cerrar sesión" />
             </items>
           </Menu>
           <Menu text="Inventarios">
@@ -40,8 +40,23 @@
                </items></Menu>
         </menus>
       </MenuBar>
+
+      <HBox alignment="CENTER_LEFT" layoutX="0.0" layoutY="35.0" prefHeight="30.0" prefWidth="1100.0" spacing="20.0" style="-fx-background-color: #334155; -fx-padding: 0 40 0 40;">
+         <children>
+            <Label fx:id="administradorActivoLabel" text="👤 Administrador: Buscando..." textFill="#E2E8F0">
+               <font>
+                  <Font name="System Bold" size="12.0" />
+               </font>
+            </Label>
+            <Label fx:id="horaAccesoLabel" text="⏱ Acceso: --:--:--" textFill="#94A3B8">
+               <font>
+                  <Font size="12.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
       
-      <HBox alignment="CENTER_LEFT" layoutX="40.0" layoutY="70.0" prefHeight="80.0" prefWidth="1020.0">
+      <HBox alignment="CENTER_LEFT" layoutX="40.0" layoutY="85.0" prefHeight="80.0" prefWidth="1020.0">
          <children>
             <VBox prefHeight="80.0" prefWidth="500.0" spacing="4.0">
                <children>
@@ -69,7 +84,7 @@
          </children>
       </HBox>
       
-      <AnchorPane layoutX="40.0" layoutY="170.0" prefHeight="65.0" prefWidth="1020.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.04), 10, 0, 0, 2);">
+      <AnchorPane layoutX="40.0" layoutY="185.0" prefHeight="65.0" prefWidth="1020.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.04), 10, 0, 0, 2);">
          <children>
             <TextField fx:id="buscarUsuarioTextField" layoutX="20.0" layoutY="13.0" prefHeight="40.0" prefWidth="980.0" promptText="🔍  Buscar por nombre, dirección o teléfono..." style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 0 0 0 15;">
                <font>
@@ -79,9 +94,9 @@
          </children>
       </AnchorPane>
       
-      <AnchorPane layoutX="40.0" layoutY="265.0" prefHeight="395.0" prefWidth="1020.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.04), 15, 0, 0, 4);">
+      <AnchorPane layoutX="40.0" layoutY="275.0" prefHeight="385.0" prefWidth="1020.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.04), 15, 0, 0, 4);">
          <children>
-            <TableView fx:id="usuariosTableView" layoutX="15.0" layoutY="15.0" prefHeight="365.0" prefWidth="990.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #F1F5F9;">
+            <TableView fx:id="usuariosTableView" layoutX="15.0" layoutY="15.0" prefHeight="355.0" prefWidth="990.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #F1F5F9;">
               <columns>
                 <TableColumn fx:id="nombreTableColumn" prefWidth="250.0" text="Nombre" />
                 <TableColumn fx:id="contactoTableColumn" prefWidth="230.0" text="Contacto" />

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="700.0" prefWidth="1100.0" style="-fx-background-color: #FDF6F0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.PedidosViewController">
+   <children>
+      
+      <MenuBar layoutX="0.0" layoutY="0.0" prefHeight="35.0" prefWidth="1100.0" style="-fx-background-color: #FFFFFF; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.02), 10, 0, 0, 2); -fx-padding: 5;">
+        <menus>
+          <Menu text="Administration">
+            <items>
+              <MenuItem fx:id="usuariosMenuItem" text="Usuarios" />
+              <MenuItem fx:id="cerrarSesionMenuItem" text="Cerrar sesión" />
+            </items>
+          </Menu>
+          <Menu text="Inventarios">
+               <items>
+                  <MenuItem fx:id="productosMenuItem" text="Productos" />
+                  <MenuItem fx:id="validacionInventariosMenuItem" text="Validación de inventarios" />
+               </items>
+          </Menu>
+          <Menu text="Pedidos">
+               <items>
+                  <MenuItem fx:id="pedidosMenuItem" text="Pedidos" />
+               </items>
+          </Menu>
+          <Menu text="Ayuda">
+               <items>
+                  <MenuItem fx:id="acercaDeMenuItem" text="Acerca de" />
+               </items>
+          </Menu>
+        </menus>
+      </MenuBar>
+
+      <HBox alignment="CENTER_LEFT" layoutX="0.0" layoutY="35.0" prefHeight="30.0" prefWidth="1100.0" spacing="20.0" style="-fx-background-color: #334155; -fx-padding: 0 40 0 40;">
+         <children>
+            <Label fx:id="empleadoActivoLabel" text="👤 Usuario: Cargando..." textFill="#E2E8F0">
+               <font>
+                  <Font name="System Bold" size="12.0" />
+               </font>
+            </Label>
+            <Label fx:id="horaAccesoLabel" text="⏱ Acceso: --:--:--" textFill="#94A3B8">
+               <font>
+                  <Font size="12.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
+      
+      <HBox alignment="CENTER_LEFT" layoutX="40.0" layoutY="85.0" prefHeight="80.0" prefWidth="1020.0">
+         <children>
+            <VBox prefHeight="80.0" prefWidth="500.0" spacing="4.0">
+               <children>
+                  <Label text="Gestión de Pedidos" textFill="#1A1A1A">
+                     <font>
+                        <Font name="System Bold" size="28.0" />
+                     </font>
+                  </Label>
+                  <Label text="Administra los pedidos de los clientes" textFill="#7F8C8D">
+                     <font>
+                        <Font size="14.0" />
+                     </font>
+                  </Label>
+               </children>
+            </VBox>
+            <HBox alignment="CENTER_RIGHT" prefHeight="80.0" prefWidth="520.0" spacing="12.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Button fx:id="exportarCsvButton" mnemonicParsing="false" style="-fx-background-color: #2ECC71; -fx-background-radius: 6; -fx-text-fill: #FFFFFF; -fx-padding: 10 16; -fx-cursor: hand;" text="📥 Exportar CSV">
+                     <font>
+                        <Font name="System Bold" size="13.0" />
+                     </font>
+                  </Button>
+                  <Button fx:id="nuevoPedidoButton" mnemonicParsing="false" style="-fx-background-color: #E67E22; -fx-background-radius: 6; -fx-text-fill: #FFFFFF; -fx-padding: 10 18; -fx-cursor: hand;" text="+ Nuevo Pedido">
+                     <font>
+                        <Font name="System Bold" size="13.0" />
+                     </font>
+                  </Button>
+               </children>
+            </HBox>
+         </children>
+      </HBox>
+      
+      <HBox alignment="CENTER_LEFT" layoutX="40.0" layoutY="185.0" prefHeight="65.0" prefWidth="1020.0" spacing="12.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.04), 10, 0, 0, 2); -fx-padding: 0 15 0 15;">
+         <children>
+            <Button fx:id="regresarButton" mnemonicParsing="false" onAction="#manejarRegresarMenuPrincipal" style="-fx-background-color: #334155; -fx-background-radius: 6; -fx-text-fill: #FFFFFF; -fx-padding: 8 14; -fx-cursor: hand;" text="⬅ Volver">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Button>
+            <TextField fx:id="buscarPedidoTextField" prefHeight="38.0" prefWidth="200.0" promptText="🔍  Buscar pedido..." style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 6; -fx-background-radius: 6;" HBox.hgrow="ALWAYS" />
+            <ComboBox fx:id="estatusComboBox" prefHeight="38.0" prefWidth="190.0" promptText="Todos los estatus" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 6;" />
+            <DatePicker fx:id="fechaDatePicker" prefHeight="38.0" prefWidth="190.0" promptText="dd/mm/aaaa" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 6;" />
+            <ComboBox fx:id="clientesComboBox" prefHeight="38.0" prefWidth="190.0" promptText="Todos los clientes" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 6;" />
+         </children>
+      </HBox>
+      
+      <ScrollPane fx:id="pedidosScrollPane" fitToWidth="true" hbarPolicy="NEVER" layoutX="40.0" layoutY="270.0" prefHeight="390.0" prefWidth="1020.0" style="-fx-background-color: transparent; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: transparent; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.02), 15, 0, 0, 4);" vbarPolicy="AS_NEEDED">
+         <content>
+            <VBox fx:id="contenedorPedidosVBox" spacing="15.0" style="-fx-background-color: #FDF6F0;">
+               <padding>
+                  <Insets bottom="10.0" top="5.0" />
+               </padding>
+            </VBox>
+         </content>
+      </ScrollPane>
+      
+   </children>
+</AnchorPane>
