@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.InventarioProductoControlador"
+            style="-fx-background-color: #fff7f0;">
+
+    <top>
+        <VBox>
+            <MenuBar style="-fx-background-color: white;">
+                <menus>
+                    <Menu text="Administration">
+                        <items>
+                            <MenuItem text="Gestión de usuarios"/>
+                        </items>
+                    </Menu>
+
+                    <Menu text="Inventarios">
+                        <items>
+                            <MenuItem text="Inventario de productos"/>
+                            <MenuItem text="Reporte CSV"/>
+                        </items>
+                    </Menu>
+
+                    <Menu text="Pedidos">
+                        <items>
+                            <MenuItem text="Gestión de pedidos"/>
+                        </items>
+                    </Menu>
+
+                    <Menu text="Ayuda">
+                        <items>
+                            <MenuItem text="Acerca de"/>
+                        </items>
+                    </Menu>
+                </menus>
+            </MenuBar>
+
+            <HBox spacing="20"
+                  style="-fx-background-color: #2f4359; -fx-padding: 10 50 10 50;">
+                <Label text="👤 Administrador: Andres Solorio"
+                       style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+
+                <Label text="⏱ Acceso: 10:41:08 03/06/2026"
+                       style="-fx-text-fill: #cfd8e3;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="25">
+            <padding>
+                <Insets top="35" right="50" bottom="35" left="50"/>
+            </padding>
+
+            <HBox alignment="CENTER_LEFT">
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Inventario de Productos"
+                           style="-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
+
+                    <Label text="Valida existencias físicas y genera reportes de inventario"
+                           style="-fx-font-size: 16px; -fx-text-fill: #7b7f86;"/>
+                </VBox>
+
+                <Button text="Generar reporte CSV"
+                        onAction="#generarReporteCSV"
+                        style="-fx-background-color: #ef7d1a;
+                               -fx-text-fill: white;
+                               -fx-font-weight: bold;
+                               -fx-font-size: 15px;
+                               -fx-background-radius: 8;
+                               -fx-padding: 12 22 12 22;"/>
+            </HBox>
+
+            <VBox spacing="15"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 12;
+                         -fx-padding: 22;
+                         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 12, 0, 0, 4);">
+
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="Cargar productos"
+                            onAction="#cargarProductos"
+                            style="-fx-background-color: #2f4359;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-background-radius: 6;
+                                   -fx-padding: 9 18 9 18;"/>
+
+                    <Button text="Procesar inventario"
+                            onAction="#procesarInventario"
+                            style="-fx-background-color: #ef7d1a;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-background-radius: 6;
+                                   -fx-padding: 9 18 9 18;"/>
+
+                    <Button text="Limpiar resultados"
+                            onAction="#limpiarResultados"
+                            style="-fx-background-color: #e5e7eb;
+                                   -fx-text-fill: #111827;
+                                   -fx-font-weight: bold;
+                                   -fx-background-radius: 6;
+                                   -fx-padding: 9 18 9 18;"/>
+                </HBox>
+
+                <TableView fx:id="productoInventarioTableView"
+                           prefHeight="430"
+                           style="-fx-background-color: white;">
+
+                    <columns>
+                        <TableColumn fx:id="idProductoColumn"
+                                     text="ID"
+                                     prefWidth="70"/>
+
+                        <TableColumn fx:id="nombreProductoColumn"
+                                     text="Producto"
+                                     prefWidth="280"/>
+
+                        <TableColumn fx:id="cantidadSistemaColumn"
+                                     text="Cantidad Sistema"
+                                     prefWidth="160"/>
+
+                        <TableColumn fx:id="cantidadFisicaColumn"
+                                     text="Cantidad Física"
+                                     prefWidth="160"/>
+
+                        <TableColumn fx:id="diferenciaColumn"
+                                     text="Diferencia"
+                                     prefWidth="130"/>
+
+                        <TableColumn fx:id="clasificacionColumn"
+                                     text="Clasificación"
+                                     prefWidth="170"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </center>
+
+</BorderPane>

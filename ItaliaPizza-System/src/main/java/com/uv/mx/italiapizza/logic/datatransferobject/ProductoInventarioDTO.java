@@ -103,4 +103,12 @@ public class ProductoInventarioDTO {
     public void setResultadoValidacion(String resultadoValidacion) {
         this.resultadoValidacion = resultadoValidacion;
     }
+
+    public Object getClasificacion() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    public void setClasificacion(String RESULTADO_ERROR) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

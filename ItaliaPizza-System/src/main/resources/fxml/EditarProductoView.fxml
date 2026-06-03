@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.EditarProductoControlador"
+            style="-fx-background-color: #fff7f0;">
+
+    <center>
+        <VBox spacing="25">
+            <padding>
+                <Insets top="35" right="50" bottom="35" left="50"/>
+            </padding>
+
+            <Label text="Editar Producto"
+                   style="-fx-font-size: 30px; -fx-font-weight: bold;"/>
+
+            <VBox spacing="15"
+                  style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 25;">
+
+                <TextField fx:id="idProductoTextField"
+                           promptText="ID del producto"/>
+
+                <TextField fx:id="nombreProductoTextField"
+                           promptText="Nombre del producto"/>
+
+                <TextField fx:id="codigoProductoTextField"
+                           promptText="Código del producto"
+                           editable="false"/>
+
+                <TextArea fx:id="descripcionTextArea"
+                          promptText="Descripción"
+                          prefRowCount="3"/>
+
+                <TextField fx:id="precioTextField"
+                           promptText="Precio"/>
+
+                <TextArea fx:id="restriccionesTextArea"
+                          promptText="Restricciones"
+                          prefRowCount="3"/>
+
+                <TextField fx:id="cantidadTextField"
+                           promptText="Cantidad"/>
+
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="Editar"
+                            onAction="#editarProducto"
+                            style="-fx-background-color: #ef7d1a; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>
