@@ -70,6 +70,8 @@ public class UsuariosViewController {
     private MenuItem cerrarSesionMenuItem;
     @FXML 
     private MenuItem pedidosMenuItem;
+    @FXML 
+    private MenuItem productosMenuItem;
 
     @FXML
     private void initialize() {
@@ -85,6 +87,7 @@ public class UsuariosViewController {
         acercaDeMenuItem.setOnAction(event -> abrirVentanaAcercaDe());
         cerrarSesionMenuItem.setOnAction(event -> procesarCierreSesion());
         pedidosMenuItem.setOnAction(event -> abrirVentanaPedidos());
+        productosMenuItem.setOnAction(event -> abrirVentanaRegistrarProducto());
     }
 
     private void configurarTrazabilidadSesion() {
@@ -98,6 +101,32 @@ public class UsuariosViewController {
         } else {
             administradorActivoLabel.setText("👤 Administrador: Modo Desarrollo");
             horaAccesoLabel.setText("⏱ Acceso: Temporal");
+        }
+    }
+    
+    private void abrirVentanaRegistrarProducto() {
+        try {
+            FXMLLoader cargadorVista = new FXMLLoader(getClass().getResource("/fxml/RegistrarProductoView.fxml"));
+            Parent raizRegistroProducto = cargadorVista.load();
+
+            Stage escenarioFlotanteModal = new Stage();
+            escenarioFlotanteModal.setTitle("Italia Pizza - Registrar Nuevo Producto");
+            
+            Scene escenaRegistro = new Scene(raizRegistroProducto);
+            escenarioFlotanteModal.setScene(escenaRegistro);
+
+            Stage escenarioPrincipal = (Stage) usuariosTableView.getScene().getWindow();
+            escenarioFlotanteModal.initOwner(escenarioPrincipal);
+            escenarioFlotanteModal.initModality(Modality.WINDOW_MODAL);
+            
+            escenarioFlotanteModal.setResizable(false);
+            escenarioFlotanteModal.centerOnScreen();
+            escenarioFlotanteModal.showAndWait();
+
+        } catch (IOException excepcionCarga) {
+            LOGGER.log(Level.SEVERE, "Error crítico de E/S: No se pudo cargar o inflar el recurso /fxml/RegistrarProductoView.fxml", excepcionCarga);
+            mostrarAlertaError("Fallo de Infraestructura", 
+                    "No se pudo desplegar el formulario de registro de productos. Por favor, intente de nuevo.");
         }
     }
 
