@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="700.0" prefWidth="1100.0" style="-fx-background-color: #FDF6F0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.UsuariosViewController">
+   <children>
+      
+      <MenuBar layoutX="0.0" layoutY="0.0" prefHeight="35.0" prefWidth="1100.0" style="-fx-background-color: #FFFFFF; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.02), 10, 0, 0, 2); -fx-padding: 5;">
+        <menus>
+          <Menu text="Administration">
+            <items>
+              <MenuItem fx:id="usuariosMenuItem" text="Usuarios" />
+                  <MenuItem fx:id="cerrarSesionMenuItem" text="Cerrar sesión" />
+            </items>
+          </Menu>
+          <Menu text="Inventarios">
+               <items>
+                  <MenuItem fx:id="productosMenuItem" text="Productos" />
+                  <MenuItem fx:id="validacionInventariosMenuItem" text="Validación de inventarios" />
+               </items></Menu>
+          <Menu text="Pedidos">
+               <items>
+                  <MenuItem fx:id="pedidosMenuItem" text="Pedidos" />
+               </items></Menu>
+            <Menu text="Ayuda">
+               <items>
+                  <MenuItem fx:id="acercaDeMenuItem" text="Acerca de" />
+               </items></Menu>
+        </menus>
+      </MenuBar>
+      
+      <HBox alignment="CENTER_LEFT" layoutX="40.0" layoutY="70.0" prefHeight="80.0" prefWidth="1020.0">
+         <children>
+            <VBox prefHeight="80.0" prefWidth="500.0" spacing="4.0">
+               <children>
+                  <Label text="Gestión de Usuarios" textFill="#1A1A1A">
+                     <font>
+                        <Font name="System Bold" size="28.0" />
+                     </font>
+                  </Label>
+                  <Label text="Administra clientes y empleados de la pizzería" textFill="#7F8C8D">
+                     <font>
+                        <Font size="14.0" />
+                     </font>
+                  </Label>
+               </children>
+            </VBox>
+            <HBox alignment="CENTER_RIGHT" prefHeight="80.0" prefWidth="520.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Button fx:id="nuevoUsuarioButton" mnemonicParsing="false" style="-fx-background-color: #E67E22; -fx-background-radius: 8; -fx-text-fill: #FFFFFF; -fx-padding: 10 18; -fx-cursor: hand;" text="+ Nuevo Usuario">
+                     <font>
+                        <Font name="System Bold" size="14.0" />
+                     </font>
+                  </Button>
+               </children>
+            </HBox>
+         </children>
+      </HBox>
+      
+      <AnchorPane layoutX="40.0" layoutY="170.0" prefHeight="65.0" prefWidth="1020.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.04), 10, 0, 0, 2);">
+         <children>
+            <TextField fx:id="buscarUsuarioTextField" layoutX="20.0" layoutY="13.0" prefHeight="40.0" prefWidth="980.0" promptText="🔍  Buscar por nombre, dirección o teléfono..." style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 0 0 0 15;">
+               <font>
+                  <Font size="13.0" />
+               </font>
+            </TextField>
+         </children>
+      </AnchorPane>
+      
+      <AnchorPane layoutX="40.0" layoutY="265.0" prefHeight="395.0" prefWidth="1020.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.04), 15, 0, 0, 4);">
+         <children>
+            <TableView fx:id="usuariosTableView" layoutX="15.0" layoutY="15.0" prefHeight="365.0" prefWidth="990.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #F1F5F9;">
+              <columns>
+                <TableColumn fx:id="nombreTableColumn" prefWidth="250.0" text="Nombre" />
+                <TableColumn fx:id="contactoTableColumn" prefWidth="230.0" text="Contacto" />
+                  <TableColumn fx:id="direccionTableColumn" prefWidth="280.0" text="Dirección" />
+                  <TableColumn fx:id="tipoTableColumn" prefWidth="110.0" text="Tipo" />
+                  <TableColumn fx:id="accionesTableColumn" prefWidth="115.0" text="Acciones" />
+              </columns>
+            </TableView>
+         </children>
+      </AnchorPane>
+      
+   </children>
+</AnchorPane>
