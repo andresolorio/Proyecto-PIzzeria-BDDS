@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="650.0" prefWidth="850.0" spacing="18.0"
+      style="-fx-background-color: #FDF6F0; -fx-padding: 28;"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.uv.mx.italiapizza.graphicaluserinterface.controllers.NuevoPedidoViewController">
+
+    <children>
+        <VBox spacing="4.0">
+            <Label text="Nuevo Pedido" textFill="#1A1A1A">
+                <font>
+                    <Font name="System Bold" size="26.0"/>
+                </font>
+            </Label>
+            <Label text="Selecciona un cliente y agrega productos al pedido" textFill="#7F8C8D"/>
+        </VBox>
+
+        <VBox spacing="12.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-padding: 18; -fx-border-color: #E2E8F0; -fx-border-radius: 12;">
+            <Label text="Cliente" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+            <ComboBox fx:id="clienteComboBox" prefHeight="38.0" prefWidth="780.0" promptText="Selecciona un cliente"/>
+        </VBox>
+
+        <HBox spacing="15.0">
+            <VBox prefWidth="390.0" spacing="12.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-padding: 18; -fx-border-color: #E2E8F0; -fx-border-radius: 12;">
+                <Label text="Productos disponibles" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                <TextField fx:id="buscarProductoTextField" promptText="🔍 Buscar producto..." prefHeight="36.0"/>
+                <ListView fx:id="productosListView" prefHeight="230.0"/>
+                <HBox spacing="10.0">
+                    <Spinner fx:id="cantidadSpinner" prefWidth="100.0"/>
+                    <Button fx:id="agregarProductoButton" text="+ Agregar"
+                            style="-fx-background-color: #E67E22; -fx-text-fill: white; -fx-background-radius: 6; -fx-font-weight: bold; -fx-cursor: hand;"/>
+                </HBox>
+            </VBox>
+
+            <VBox prefWidth="390.0" spacing="12.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-padding: 18; -fx-border-color: #E2E8F0; -fx-border-radius: 12;">
+                <Label text="Detalle del pedido" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
+                <TableView fx:id="detallePedidoTableView" prefHeight="275.0">
+                    <columns>
+                        <TableColumn fx:id="productoColumn" prefWidth="160.0" text="Producto"/>
+                        <TableColumn fx:id="cantidadColumn" prefWidth="80.0" text="Cantidad"/>
+                        <TableColumn fx:id="subtotalColumn" prefWidth="110.0" text="Subtotal"/>
+                    </columns>
+                </TableView>
+                <Button fx:id="quitarProductoButton" text="✕ Quitar producto"
+                        style="-fx-background-color: #FEF2F2; -fx-text-fill: #DC2626; -fx-background-radius: 6; -fx-font-weight: bold; -fx-cursor: hand;"/>
+            </VBox>
+        </HBox>
+
+        <HBox alignment="CENTER_RIGHT" spacing="14.0">
+            <Label fx:id="totalLabel" text="Total: $0.00" textFill="#E67E22">
+                <font>
+                    <Font name="System Bold" size="22.0"/>
+                </font>
+            </Label>
+        </HBox>
+
+        <HBox alignment="CENTER_RIGHT" spacing="12.0">
+            <Button fx:id="cancelarButton" text="Cancelar"
+                    style="-fx-background-color: #CBD5E1; -fx-text-fill: #334155; -fx-background-radius: 6; -fx-padding: 10 18; -fx-font-weight: bold; -fx-cursor: hand;"/>
+            <Button fx:id="guardarPedidoButton" text="Guardar Pedido"
+                    style="-fx-background-color: #2ECC71; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 10 20; -fx-font-weight: bold; -fx-cursor: hand;"/>
+        </HBox>
+    </children>
+</VBox>

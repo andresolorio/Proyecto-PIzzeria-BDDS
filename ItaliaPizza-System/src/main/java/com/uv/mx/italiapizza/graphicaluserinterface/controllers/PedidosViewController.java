@@ -1,12 +1,16 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.uv.mx.italiapizza.graphicaluserinterface.controllers;
 
+import com.uv.mx.italiapizza.logic.dataaccessobject.PedidoDAO;
+import com.uv.mx.italiapizza.logic.datatransferobject.DetallePedidoDTO;
 import com.uv.mx.italiapizza.logic.datatransferobject.EmpleadoDTO;
+import com.uv.mx.italiapizza.logic.datatransferobject.PedidoDTO;
+import com.uv.mx.italiapizza.logic.excepcionespersonalizadas.ExcepcionSistemaBaseDatos;
+import com.uv.mx.italiapizza.logic.utils.ConstantesSistema;
 import com.uv.mx.italiapizza.logic.utils.SesionSistema;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.fxml.FXML;
@@ -14,6 +18,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -29,91 +34,118 @@ import javafx.scene.text.Font;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-/**
- *
- * @author andre
- */
 public class PedidosViewController {
-    private static final Logger LOGGER = Logger.getLogger(PedidosViewController.class.getName());
 
-    @FXML
-    private Label empleadoActivoLabel;
-    @FXML
-    private Label horaAccesoLabel;
-    @FXML
-    private Button exportarCsvButton;
-    @FXML
-    private Button nuevoPedidoButton;
-    @FXML
-    private TextField buscarPedidoTextField;
-    @FXML
-    private ComboBox<String> estatusComboBox;
-    @FXML
-    private DatePicker fechaDatePicker;
-    @FXML
-    private ComboBox<String> clientesComboBox;
-    @FXML
-    private VBox contenedorPedidosVBox;
-    @FXML
-    private MenuItem usuariosMenuItem;
-    @FXML
-    private MenuItem cerrarSesionMenuItem;
-    @FXML
-    private MenuItem productosMenuItem;
-    @FXML
-    private MenuItem validacionInventariosMenuItem;
-    @FXML
-    private MenuItem pedidosMenuItem;
-    @FXML
-    private MenuItem acercaDeMenuItem;
-    @FXML 
-    private ScrollPane pedidosScrollPane;
+    private static final Logger LOGGER =
+            Logger.getLogger(PedidosViewController.class.getName());
+
+    private final PedidoDAO pedidoDAO = new PedidoDAO();
+
+    @FXML private Label empleadoActivoLabel;
+    @FXML private Label horaAccesoLabel;
+    @FXML private Button exportarCsvButton;
+    @FXML private Button nuevoPedidoButton;
+    @FXML private TextField buscarPedidoTextField;
+    @FXML private ComboBox<String> estatusComboBox;
+    @FXML private DatePicker fechaDatePicker;
+    @FXML private ComboBox<String> clientesComboBox;
+    @FXML private VBox contenedorPedidosVBox;
+    @FXML private MenuItem cerrarSesionMenuItem;
+    @FXML private MenuItem acercaDeMenuItem;
+    @FXML private ScrollPane pedidosScrollPane;
 
     @FXML
     private void initialize() {
         configurarTrazabilidadSesion();
         cargarCombosFiltros();
-        
+        configurarEventos();
+        cargarPedidosDesdeBaseDatos();
+    }
+
+    private void configurarEventos() {
         cerrarSesionMenuItem.setOnAction(event -> procesarCierreSesion());
         acercaDeMenuItem.setOnAction(event -> abrirVentanaAcercaDe());
         nuevoPedidoButton.setOnAction(event -> abrirFormularioNuevoPedido());
-        
-        cargarTarjetasPedidosDemo();
-    }
 
-    private void configurarTrazabilidadSesion() {
-        SesionSistema sesion = SesionSistema.getInstancia();
-        EmpleadoDTO empleado = sesion.getEmpleadoAutenticado();
+        buscarPedidoTextField.textProperty().addListener(
+                (observable, valorAnterior, valorNuevo) -> cargarPedidosDesdeBaseDatos()
+        );
 
-        if (empleado != null) {
-            String nombreCompleto = empleado.getNombre() + " " + empleado.getApellidoPaterno();
-            empleadoActivoLabel.setText("👤 Usuario: " + nombreCompleto + " (" + empleado.getTipoUsuario() + ")");
-            horaAccesoLabel.setText("⏱ Acceso: " + sesion.getHoraInicioSesionFormateada());
-        } else {
-            empleadoActivoLabel.setText("👤 Usuario: Modo Desarrollo");
-            horaAccesoLabel.setText("⏱ Acceso: Temporal");
-        }
+        estatusComboBox.setOnAction(event -> cargarPedidosDesdeBaseDatos());
+        fechaDatePicker.setOnAction(event -> cargarPedidosDesdeBaseDatos());
     }
 
     private void cargarCombosFiltros() {
-        estatusComboBox.setItems(javafx.collections.FXCollections.observableArrayList("Todos los estatus", "En Proceso", "Entregado", "Cancelar"));
-        clientesComboBox.setItems(javafx.collections.FXCollections.observableArrayList("Todos los clientes"));
+        estatusComboBox.getItems().setAll(
+                "Todos los estatus",
+                ConstantesSistema.PEDIDO_EN_PROCESO,
+                ConstantesSistema.PEDIDO_ENTREGADO,
+                ConstantesSistema.PEDIDO_CANCELADO
+        );
+        estatusComboBox.getSelectionModel().selectFirst();
+
+        clientesComboBox.getItems().setAll("Todos los clientes");
+        clientesComboBox.getSelectionModel().selectFirst();
     }
 
-    private void cargarTarjetasPedidosDemo() {
+    private void cargarPedidosDesdeBaseDatos() {
+        String criterio = buscarPedidoTextField.getText();
+        String estatus = obtenerEstatusSeleccionado();
+        LocalDate fecha = fechaDatePicker.getValue();
+
+        try {
+            List<PedidoDTO> pedidos = pedidoDAO.buscarPedidos(
+                    criterio,
+                    estatus,
+                    fecha,
+                    0
+            );
+
+            mostrarPedidos(pedidos);
+        } catch (ExcepcionSistemaBaseDatos excepcion) {
+            mostrarAlertaError(
+                    "No fue posible cargar los pedidos.",
+                    excepcion.getMessage()
+            );
+        }
+    }
+
+    private String obtenerEstatusSeleccionado() {
+        String estatus = "";
+
+        if (estatusComboBox.getValue() != null
+                && !"Todos los estatus".equals(estatusComboBox.getValue())) {
+            estatus = estatusComboBox.getValue();
+        }
+
+        return estatus;
+    }
+
+    private void mostrarPedidos(List<PedidoDTO> pedidos) {
         contenedorPedidosVBox.getChildren().clear();
-        
-        AnchorPane tarjeta1 = crearTarjetaPedido("Pedido #1", "Entregado", "#2ECC71", "María González López", "10/5/2026, 2:30:00 p.m.", "• Pizza Margarita x2 - $300\n• Refresco Cola x2 - $50", "$350", true);     
-        AnchorPane tarjeta2 = crearTarjetaPedido("Pedido #2", "En Proceso", "#F1C40F", "Carlos Ramírez Sánchez", "12/5/2026, 12:00:00 p.m.", "• Pizza Pepperoni x1 - $180\n• Alitas BBQ x1 - $120", "$300", false);
-        
-        contenedorPedidosVBox.getChildren().addAll(tarjeta1, tarjeta2);
+
+        if (pedidos.isEmpty()) {
+            Label mensaje = new Label("No se encontraron pedidos.");
+            mensaje.setStyle("-fx-text-fill: #64748B; -fx-font-size: 15;");
+            contenedorPedidosVBox.getChildren().add(mensaje);
+        } else {
+            for (PedidoDTO pedido : pedidos) {
+                contenedorPedidosVBox.getChildren().add(
+                        crearTarjetaPedido(pedido)
+                );
+            }
+        }
     }
 
-    private AnchorPane crearTarjetaPedido(String noPedido, String textoEstatus, String colorHexEstatus, 
-                                          String cliente, String fecha, String productos, String total, boolean esEntregado) {
-        
+    private AnchorPane crearTarjetaPedido(PedidoDTO pedido) {
         AnchorPane tarjetaRoot = new AnchorPane();
-        tarjetaRoot.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: #E2E8F0; -fx-padding: 20;");
+        tarjetaRoot.setStyle(
+                "-fx-background-color: #FFFFFF;"
+                + "-fx-background-radius: 12;"
+                + "-fx-border-radius: 12;"
+                + "-fx-border-color: #E2E8F0;"
+                + "-fx-padding: 20;"
+        );
         tarjetaRoot.setPrefWidth(990.0);
 
         VBox layoutVertical = new VBox(15);
@@ -122,138 +154,350 @@ public class PedidosViewController {
         AnchorPane.setLeftAnchor(layoutVertical, 0.0);
         AnchorPane.setRightAnchor(layoutVertical, 0.0);
 
-        HBox filaSuperior = new HBox(10);
+        Label numeroPedido = new Label("Pedido #" + pedido.getIdPedido());
+        numeroPedido.setFont(Font.font(
+                "System",
+                javafx.scene.text.FontWeight.BOLD,
+                16
+        ));
+
+        Label etiquetaEstatus = new Label(pedido.getEstatusPedido());
+        etiquetaEstatus.setStyle(
+                "-fx-background-color: " + obtenerColorEstatus(pedido.getEstatusPedido()) + ";"
+                + "-fx-text-fill: white;"
+                + "-fx-background-radius: 10;"
+                + "-fx-padding: 2 10;"
+                + "-fx-font-size: 11;"
+                + "-fx-font-weight: bold;"
+        );
+
+        Label total = new Label("$" + pedido.getTotalPagar());
+        total.setFont(Font.font(
+                "System",
+                javafx.scene.text.FontWeight.BOLD,
+                18
+        ));
+        total.setTextFill(javafx.scene.paint.Color.web("#E67E22"));
+
+        HBox ladoIzquierdo = new HBox(12, numeroPedido, etiquetaEstatus);
+        ladoIzquierdo.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(ladoIzquierdo, Priority.ALWAYS);
+
+        HBox ladoDerecho = new HBox(total);
+        ladoDerecho.setAlignment(Pos.CENTER_RIGHT);
+
+        HBox filaSuperior = new HBox(10, ladoIzquierdo, ladoDerecho);
         filaSuperior.setAlignment(Pos.CENTER_LEFT);
-        
-        Label lblNum = new Label(noPedido);
-        lblNum.setFont(Font.font("System", javafx.scene.text.FontWeight.BOLD, 16));
-        
-        Label lblBadge = new Label(textoEstatus);
-        lblBadge.setStyle("-fx-background-color: " + colorHexEstatus + "; -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 2 10; -fx-font-size: 11; -fx-font-weight: bold;");
-        
-        Label lblTotal = new Label(total);
-        lblTotal.setFont(Font.font("System", javafx.scene.text.FontWeight.BOLD, 18));
-        lblTotal.setTextFill(javafx.scene.paint.Color.web("#E67E22"));
-        
-        HBox contenedorIzquierdo = new HBox(12, lblNum, lblBadge);
-        contenedorIzquierdo.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(contenedorIzquierdo, Priority.ALWAYS);
-        
-        HBox contenedorDerecho = new HBox(lblTotal);
-        contenedorDerecho.setAlignment(Pos.CENTER_RIGHT);
-        
-        filaSuperior.getChildren().addAll(contenedorIzquierdo, contenedorDerecho);
 
-        VBox bloqueDatos = new VBox(4);
-        Label lblCliente = new Label("Cliente: " + cliente);
-        lblCliente.setStyle("-fx-text-fill: #475569; -fx-font-weight: bold;");
-        Label lblFecha = new Label("Fecha: " + fecha);
-        lblFecha.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 12;");
-        bloqueDatos.getChildren().addAll(lblCliente, lblFecha);
+        Label cliente = new Label("Cliente: " + obtenerNombreCliente(pedido));
+        cliente.setStyle("-fx-text-fill: #475569; -fx-font-weight: bold;");
 
-        VBox bloqueProductos = new VBox(5);
-        bloqueProductos.setStyle("-fx-background-color: #F8FAFC; -fx-background-radius: 8; -fx-padding: 12; -fx-border-color: #F1F5F9; -fx-border-radius: 8;");
-        Label lblTituloProd = new Label("Productos:");
-        lblTituloProd.setStyle("-fx-font-weight: bold; -fx-text-fill: #64748B; -fx-font-size: 12;");
-        Label lblDesglose = new Label(productos);
-        lblDesglose.setStyle("-fx-text-fill: #334155; -fx-font-size: 13;");
-        bloqueProductos.getChildren().addAll(lblTituloProd, lblDesglose);
+        Label fecha = new Label("Fecha: " + formatearFechaPedido(pedido));
+        fecha.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 12;");
 
-        HBox filaBotones = new HBox(10);
-        filaBotones.setAlignment(Pos.CENTER_LEFT);
+        VBox bloqueDatos = new VBox(4, cliente, fecha);
 
-        Button btnEditar = new Button("✏ Editar");
-        btnEditar.setStyle("-fx-background-color: #EFF6FF; -fx-text-fill: #2563EB; -fx-cursor: hand; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 12;");
+        Label tituloProductos = new Label("Productos:");
+        tituloProductos.setStyle(
+                "-fx-font-weight: bold;"
+                + "-fx-text-fill: #64748B;"
+                + "-fx-font-size: 12;"
+        );
 
-        Button btnBitacora = new Button("📋 Ver Bitácora");
-        btnBitacora.setStyle("-fx-background-color: #F5F3FF; -fx-text-fill: #7C3AED; -fx-cursor: hand; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 12;");
+        Label desgloseProductos = new Label(obtenerDesgloseProductos(pedido));
+        desgloseProductos.setStyle("-fx-text-fill: #334155; -fx-font-size: 13;");
 
-        if (esEntregado) {
-            filaBotones.getChildren().addAll(btnEditar, btnBitacora);
-        } else {
-            Button btnEntregar = new Button("✓ Marcar Entregado");
-            btnEntregar.setStyle("-fx-background-color: #ECFDF5; -fx-text-fill: #059669; -fx-cursor: hand; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 12;");
+        VBox bloqueProductos = new VBox(5, tituloProductos, desgloseProductos);
+        bloqueProductos.setStyle(
+                "-fx-background-color: #F8FAFC;"
+                + "-fx-background-radius: 8;"
+                + "-fx-padding: 12;"
+                + "-fx-border-color: #F1F5F9;"
+                + "-fx-border-radius: 8;"
+        );
 
-            Button btnCancelar = new Button("✕ Cancelar");
-            btnCancelar.setStyle("-fx-background-color: #FEF2F2; -fx-text-fill: #DC2626; -fx-cursor: hand; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 6 12;");
+        HBox filaBotones = crearBotonesPedido(pedido);
 
-            filaBotones.getChildren().addAll(btnEditar, btnEntregar, btnCancelar, btnBitacora);
-        }
+        layoutVertical.getChildren().addAll(
+                filaSuperior,
+                bloqueDatos,
+                bloqueProductos,
+                filaBotones
+        );
 
-        layoutVertical.getChildren().addAll(filaSuperior, bloqueDatos, bloqueProductos, filaBotones);
         tarjetaRoot.getChildren().add(layoutVertical);
 
         return tarjetaRoot;
     }
 
+    private HBox crearBotonesPedido(PedidoDTO pedido) {
+        HBox filaBotones = new HBox(10);
+        filaBotones.setAlignment(Pos.CENTER_LEFT);
+
+        Button editarButton = new Button("✏ Editar");
+        editarButton.setStyle(obtenerEstiloBoton("#EFF6FF", "#2563EB"));
+        editarButton.setOnAction(event -> abrirFormularioEditarPedido(pedido));
+
+        Button bitacoraButton = new Button("📋 Ver Bitácora");
+        bitacoraButton.setStyle(obtenerEstiloBoton("#F5F3FF", "#7C3AED"));
+        bitacoraButton.setOnAction(event -> abrirBitacoraPedido(pedido));
+
+        if (ConstantesSistema.PEDIDO_EN_PROCESO.equalsIgnoreCase(
+                pedido.getEstatusPedido())) {
+
+            Button entregarButton = new Button("✓ Marcar Entregado");
+            entregarButton.setStyle(obtenerEstiloBoton("#ECFDF5", "#059669"));
+            entregarButton.setOnAction(
+                    event -> cambiarEstatusPedido(
+                            pedido,
+                            ConstantesSistema.PEDIDO_ENTREGADO
+                    )
+            );
+
+            Button cancelarButton = new Button("✕ Cancelar");
+            cancelarButton.setStyle(obtenerEstiloBoton("#FEF2F2", "#DC2626"));
+            cancelarButton.setOnAction(
+                    event -> cambiarEstatusPedido(
+                            pedido,
+                            ConstantesSistema.PEDIDO_CANCELADO
+                    )
+            );
+
+            filaBotones.getChildren().addAll(
+                    editarButton,
+                    entregarButton,
+                    cancelarButton,
+                    bitacoraButton
+            );
+        } else {
+            filaBotones.getChildren().addAll(editarButton, bitacoraButton);
+        }
+
+        return filaBotones;
+    }
+
+    private void cambiarEstatusPedido(PedidoDTO pedido, String nuevoEstatus) {
+        EmpleadoDTO empleado = SesionSistema
+                .getInstancia()
+                .getEmpleadoAutenticado();
+
+        if (empleado == null) {
+            mostrarAlertaError(
+                    "No hay empleado activo.",
+                    "Inicia sesión para cambiar el estatus del pedido."
+            );
+        } else {
+            try {
+                pedidoDAO.modificarEstatusPedido(
+                        pedido.getIdPedido(),
+                        nuevoEstatus,
+                        empleado.getIdUsuario()
+                );
+
+                cargarPedidosDesdeBaseDatos();
+            } catch (ExcepcionSistemaBaseDatos excepcion) {
+                mostrarAlertaError(
+                        "No fue posible cambiar el estatus.",
+                        excepcion.getMessage()
+                );
+            }
+        }
+    }
+
     private void abrirFormularioNuevoPedido() {
-        LOGGER.log(Level.INFO, "Abriendo formulario para levantar una nueva comanda corporativa.");
+        abrirVentanaModal("/fxml/NuevoPedidoView.fxml", "Nuevo Pedido");
+        cargarPedidosDesdeBaseDatos();
+    }
+
+    private void abrirFormularioEditarPedido(PedidoDTO pedido) {
+        abrirVentanaModal("/fxml/EditarPedidoView.fxml", "Editar Pedido");
+        cargarPedidosDesdeBaseDatos();
+    }
+
+    private void abrirBitacoraPedido(PedidoDTO pedido) {
+        abrirVentanaModal("/fxml/BitacoraPedidoView.fxml", "Bitácora del Pedido");
+    }
+
+    private void abrirVentanaModal(String rutaFxml, String titulo) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(rutaFxml));
+            Parent raiz = cargador.load();
+
+            Stage modal = new Stage();
+            modal.setTitle(titulo);
+            modal.setScene(new Scene(raiz));
+            modal.initOwner(pedidosScrollPane.getScene().getWindow());
+            modal.initModality(Modality.WINDOW_MODAL);
+            modal.setResizable(false);
+            modal.centerOnScreen();
+            modal.showAndWait();
+        } catch (IOException excepcion) {
+            LOGGER.log(Level.SEVERE, "No fue posible abrir la ventana.", excepcion);
+            mostrarAlertaError(
+                    "No fue posible abrir la ventana.",
+                    "Verifica que exista el archivo FXML: " + rutaFxml
+            );
+        }
+    }
+
+    private String obtenerNombreCliente(PedidoDTO pedido) {
+        String nombre = "Sin cliente";
+
+        if (pedido.getCliente() != null
+                && pedido.getCliente().getNombre() != null) {
+            nombre = pedido.getCliente().getNombre();
+        }
+
+        return nombre;
+    }
+
+    private String formatearFechaPedido(PedidoDTO pedido) {
+        String fechaFormateada = "";
+
+        if (pedido.getFechaPedido() != null) {
+            fechaFormateada = pedido.getFechaPedido().format(
+                    DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+            );
+        }
+
+        return fechaFormateada;
+    }
+
+    private String obtenerDesgloseProductos(PedidoDTO pedido) {
+        StringBuilder desglose = new StringBuilder();
+
+        for (DetallePedidoDTO detalle : pedido.getDetalles()) {
+            String nombreProducto = "Producto";
+
+            if (detalle.getProducto() != null
+                    && detalle.getProducto().getNombreProducto() != null) {
+                nombreProducto = detalle.getProducto().getNombreProducto();
+            }
+
+            desglose.append("• ")
+                    .append(nombreProducto)
+                    .append(" x")
+                    .append(detalle.getCantidadPedido())
+                    .append(" - $")
+                    .append(detalle.getPrecioSubTotal())
+                    .append("\n");
+        }
+
+        return desglose.toString();
+    }
+
+    private String obtenerColorEstatus(String estatus) {
+        String color = "#F1C40F";
+
+        if (ConstantesSistema.PEDIDO_ENTREGADO.equalsIgnoreCase(estatus)) {
+            color = "#2ECC71";
+        } else if (ConstantesSistema.PEDIDO_CANCELADO.equalsIgnoreCase(estatus)) {
+            color = "#E74C3C";
+        }
+
+        return color;
+    }
+
+    private String obtenerEstiloBoton(String fondo, String texto) {
+        return "-fx-background-color: " + fondo + ";"
+                + "-fx-text-fill: " + texto + ";"
+                + "-fx-cursor: hand;"
+                + "-fx-font-weight: bold;"
+                + "-fx-background-radius: 6;"
+                + "-fx-padding: 6 12;";
+    }
+
+    private void configurarTrazabilidadSesion() {
+        SesionSistema sesion = SesionSistema.getInstancia();
+        EmpleadoDTO empleado = sesion.getEmpleadoAutenticado();
+
+        if (empleado != null) {
+            String nombreCompleto = empleado.getNombre()
+                    + " "
+                    + empleado.getApellidoPaterno();
+
+            empleadoActivoLabel.setText(
+                    "👤 Usuario: "
+                    + nombreCompleto
+                    + " ("
+                    + empleado.getTipoUsuario()
+                    + ")"
+            );
+            horaAccesoLabel.setText(
+                    "⏱ Acceso: "
+                    + sesion.getHoraInicioSesionFormateada()
+            );
+        } else {
+            empleadoActivoLabel.setText("👤 Usuario: Modo Desarrollo");
+            horaAccesoLabel.setText("⏱ Acceso: Temporal");
+        }
     }
 
     private void abrirVentanaAcercaDe() {
-        try {
-            FXMLLoader cargadorVista = new FXMLLoader(getClass().getResource("/fxml/AcercaDeView.fxml"));
-            Parent raizAcercaDe = cargadorVista.load();
-            Stage escenarioModal = new Stage();
-            escenarioModal.setTitle("Italia Pizza - Acerca del Sistema");
-            Scene escenaCreditos = new Scene(raizAcercaDe);
-            escenarioModal.setScene(escenaCreditos);
-            Stage escenarioPrincipal = (Stage) pedidosScrollPane.getScene().getWindow();
-            escenarioModal.initOwner(escenarioPrincipal);
-            escenarioModal.initModality(Modality.WINDOW_MODAL);
-            escenarioModal.setResizable(false);
-            escenarioModal.centerOnScreen();
-            escenarioModal.showAndWait();
-        } catch (IOException excepcionCarga) {
-            LOGGER.log(Level.SEVERE, "Fallo de infraestructura: No se pudo inflar /fxml/AcercaDeView.fxml", excepcionCarga);
-        }
+        abrirVentanaModal(
+                "/fxml/AcercaDeView.fxml",
+                "Italia Pizza - Acerca del Sistema"
+        );
     }
 
     @FXML
     private void manejarRegresarMenuPrincipal() {
-        String rutaRegresoFxml = "";
-        String tituloVentana = "";
+        String rutaRegresoFxml = "/fxml/UsuariosView.fxml";
+        String tituloVentana = "Italia Pizza - Gestión de Usuarios";
 
-        SesionSistema sesion = SesionSistema.getInstancia();
-        EmpleadoDTO empleado = sesion.getEmpleadoAutenticado();
+        EmpleadoDTO empleado = SesionSistema
+                .getInstancia()
+                .getEmpleadoAutenticado();
 
-        if (empleado != null && "Cajero".equalsIgnoreCase(empleado.getTipoUsuario())) {
+        if (empleado != null
+                && "Cajero".equalsIgnoreCase(empleado.getTipoUsuario())) {
             rutaRegresoFxml = "/fxml/MenuCajeroView.fxml";
             tituloVentana = "Italia Pizza - Panel de Ventas (Caja)";
-        } else {
-            rutaRegresoFxml = "/fxml/UsuariosView.fxml";
-            tituloVentana = "Italia Pizza - Gestión de Usuarios";
         }
 
-        try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource(rutaRegresoFxml));
-            Parent raizRegreso = cargador.load();
-
-            Stage escenarioActual = (Stage) pedidosScrollPane.getScene().getWindow();
-            Scene escenaNueva = new Scene(raizRegreso, 1100, 700);
-
-            escenarioActual.setTitle(tituloVentana);
-            escenarioActual.setScene(escenaNueva);
-            escenarioActual.centerOnScreen();
-
-            LOGGER.log(Level.INFO, "Navegación de retorno completada con éxito hacia: {0}", rutaRegresoFxml);
-        } catch (IOException excepcionCarga) {
-            LOGGER.log(Level.SEVERE, "Error crítico de E/S al intentar resolver el retorno inteligente", excepcionCarga);
-        }
+        cambiarEscena(rutaRegresoFxml, tituloVentana, 1100, 700);
     }
-    
+
     private void procesarCierreSesion() {
         SesionSistema.getInstancia().cerrarSesion();
+        cambiarEscena(
+                "/fxml/LoginView.fxml",
+                "Italia Pizza - Inicio de Sesión",
+                800,
+                600
+        );
+    }
+
+    private void cambiarEscena(
+            String rutaFxml,
+            String titulo,
+            int ancho,
+            int alto
+    ) {
         try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/fxml/LoginView.fxml"));
-            Parent raizLogin = cargador.load();
-            Stage escenarioActual = (Stage) pedidosScrollPane.getScene().getWindow();
-            Scene escenaLogin = new Scene(raizLogin, 800, 600);
-            escenarioActual.setTitle("Italia Pizza - Inicio de Sesión");
-            escenarioActual.setScene(escenaLogin);
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(rutaFxml));
+            Parent raiz = cargador.load();
+
+            Stage escenarioActual =
+                    (Stage) pedidosScrollPane.getScene().getWindow();
+
+            escenarioActual.setTitle(titulo);
+            escenarioActual.setScene(new Scene(raiz, ancho, alto));
             escenarioActual.centerOnScreen();
-        } catch (IOException ex) {
-            LOGGER.log(Level.SEVERE, "Fallo de E/S al intentar volver al formulario de Login", ex);
+        } catch (IOException excepcion) {
+            LOGGER.log(Level.SEVERE, "No fue posible cambiar de ventana.", excepcion);
+            mostrarAlertaError(
+                    "No fue posible cambiar de ventana.",
+                    "Verifica que exista el archivo FXML: " + rutaFxml
+            );
         }
+    }
+
+    private void mostrarAlertaError(String titulo, String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.ERROR);
+        alerta.setTitle("Italia Pizza");
+        alerta.setHeaderText(titulo);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
     }
 }
